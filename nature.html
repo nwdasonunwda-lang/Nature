@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Terra — The World of Nature</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Cinzel:wght@400;700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --forest: #1a3a2a;
+      --moss: #3d6b4f;
+      --sage: #7a9e7e;
+      --fern: #a8c5a0;
+      --mist: #d8e8d3;
+      --cream: #f5f0e8;
+      --bark: #5c4033;
+      --gold: #c8a96a;
+      --sky: #7eb8c9;
+      --dusk: #2d4a5c;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--forest);
+      color: var(--cream);
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* Custom cursor */
+    .cursor {
+      width: 12px; height: 12px;
+      background: var(--gold);
+      border-radius: 50%;
+      position: fixed; top: 0; left: 0;
+      pointer-events: none;
+      z-index: 9999;
+      transition: transform 0.15s ease, background 0.2s;
+      mix-blend-mode: screen;
+    }
+    .cursor-trail {
+      width: 32px; height: 32px;
+      border: 1px solid rgba(200,169,106,0.4);
+      border-radius: 50%;
+      position: fixed; top: 0; left: 0;
+      pointer-events: none;
+      z-index: 9998;
+      transition: transform 0.35s ease;
+    }
+
+    /* NAV */
+    nav {
+      position: fixed; top: 0; width: 100%; z-index: 100;
+      padding: 1.5rem 4rem;
+      display: flex; justify-content: space-between; align-items: center;
+      background: linear-gradient(to bottom, rgba(20,45,30,0.95), transparent);
+      backdrop-filter: blur(2px);
+    }
+    .nav-logo {
+      font-family: 'Cinzel', serif;
+      font-size: 1.6rem;
+      letter-spacing: 0.3em;
+      color: var(--gold);
+      text-decoration: none;
+    }
+    .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+    .nav-links a {
+      text-decoration: none;
+      color: var(--fern);
+      font-size: 0.85rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      transition: color 0.3s;
+    }
+    .nav-links a:hover { color: var(--gold); }
+
+    /* HERO */
+    .hero {
+      height: 100vh;
+      position: relative;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+    }
+
+    /* Layered forest background using CSS */
+    .hero-bg {
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse at 20% 80%, rgba(61,107,79,0.5) 0%, transparent 55%),
+        radial-gradient(ellipse at 80% 20%, rgba(45,74,92,0.4) 0%, transparent 50%),
+        radial-gradient(ellipse at 50% 50%, rgba(26,58,42,0.8) 0%, transparent 70%),
+        linear-gradient(175deg, #0d2218 0%, #1a3a2a 35%, #243f30 60%, #1c3528 100%);
+    }
+
+    /* SVG tree silhouettes */
+    .trees-layer {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      height: 65%;
+      pointer-events: none;
+    }
+
+    /* Floating particles */
+    .particles {
+      position: absolute; inset: 0;
+      pointer-events: none;
+    }
+    .particle {
+      position: absolute;
+      width: 3px; height: 3px;
+      background: var(--gold);
+      border-radius: 50%;
+      opacity: 0;
+      animation: float-up linear infinite;
+    }
+    @keyframes float-up {
+      0% { transform: translateY(100vh) scale(0); opacity: 0; }
+      10% { opacity: 0.8; }
+      90% { opacity: 0.3; }
+      100% { transform: translateY(-20vh) scale(1); opacity: 0; }
+    }
+
+    .hero-content {
+      position: relative; z-index: 10;
+      text-align: center;
+      animation: fade-in-up 1.5s ease forwards;
+    }
+    @keyframes fade-in-up {
+      from { opacity: 0; transform: translateY(40px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero-eyebrow {
+      font-family: 'Cinzel', serif;
+      font-size: 0.75rem;
+      letter-spacing: 0.5em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 1.5rem;
+      opacity: 0;
+      animation: fade-in-up 1s ease 0.3s forwards;
+    }
+    .hero-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(4rem, 10vw, 9rem);
+      font-weight: 900;
+      line-height: 0.9;
+      letter-spacing: -0.02em;
+      color: var(--cream);
+      text-shadow: 0 0 80px rgba(200,169,106,0.2);
+      opacity: 0;
+      animation: fade-in-up 1s ease 0.5s forwards;
+    }
+    .hero-title em {
+      font-style: italic;
+      color: var(--sage);
+      display: block;
+    }
+    .hero-subtitle {
+      max-width: 480px;
+      margin: 2rem auto 0;
+      font-size: 1.2rem;
+      font-weight: 300;
+      line-height: 1.8;
+      color: var(--mist);
+      opacity: 0;
+      animation: fade-in-up 1s ease 0.7s forwards;
+    }
+    .hero-scroll {
+      margin-top: 4rem;
+      display: flex; align-items: center; gap: 1rem;
+      justify-content: center;
+      opacity: 0;
+      animation: fade-in-up 1s ease 1s forwards;
+    }
+    .scroll-line {
+      width: 60px; height: 1px;
+      background: var(--gold);
+      position: relative;
+      overflow: hidden;
+    }
+    .scroll-line::after {
+      content: '';
+      position: absolute; top: 0; left: -100%;
+      width: 100%; height: 100%;
+      background: white;
+      animation: shimmer 2s ease infinite;
+    }
+    @keyframes shimmer {
+      to { left: 200%; }
+    }
+    .scroll-text {
+      font-size: 0.7rem;
+      letter-spacing: 0.3em;
+      color: var(--gold);
+      text-transform: uppercase;
+    }
+
+    /* SECTIONS general */
+    section {
+      padding: 8rem 4rem;
+      position: relative;
+    }
+
+    .section-label {
+      font-family: 'Cinzel', serif;
+      font-size: 0.7rem;
+      letter-spacing: 0.6em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 1rem;
+    }
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.5rem, 5vw, 4.5rem);
+      font-weight: 700;
+      line-height: 1.1;
+      color: var(--cream);
+      margin-bottom: 1.5rem;
+    }
+    .section-title em { font-style: italic; color: var(--sage); }
+
+    /* INTRO STATS */
+    .intro-section {
+      background: linear-gradient(180deg, #0e1f16 0%, #1a3a2a 100%);
+    }
+    .intro-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6rem;
+      align-items: center;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .intro-text p {
+      font-size: 1.15rem;
+      line-height: 2;
+      color: var(--mist);
+      font-weight: 300;
+      margin-bottom: 1.5rem;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2px;
+    }
+    .stat-card {
+      background: rgba(61,107,79,0.15);
+      border: 1px solid rgba(168,197,160,0.1);
+      padding: 2.5rem 2rem;
+      position: relative;
+      overflow: hidden;
+      transition: background 0.4s;
+    }
+    .stat-card:hover { background: rgba(61,107,79,0.3); }
+    .stat-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0;
+      width: 3px; height: 100%;
+      background: var(--gold);
+    }
+    .stat-number {
+      font-family: 'Playfair Display', serif;
+      font-size: 3.5rem;
+      font-weight: 900;
+      color: var(--gold);
+      line-height: 1;
+    }
+    .stat-unit { font-size: 1.5rem; }
+    .stat-label {
+      font-size: 0.8rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--sage);
+      margin-top: 0.5rem;
+    }
+
+    /* BIOMES */
+    .biomes-section {
+      background: var(--forest);
+      overflow: hidden;
+    }
+    .biomes-header { text-align: center; margin-bottom: 5rem; }
+    .biomes-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5px;
+      max-width: 1300px;
+      margin: 0 auto;
+    }
+    .biome-card {
+      position: relative;
+      height: 480px;
+      overflow: hidden;
+      cursor: none;
+    }
+    .biome-bg {
+      position: absolute; inset: 0;
+      transition: transform 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+    .biome-card:hover .biome-bg { transform: scale(1.08); }
+
+    /* Biome-specific gradients */
+    .biome-rainforest .biome-bg {
+      background:
+        radial-gradient(ellipse at 30% 70%, rgba(34,85,51,0.9) 0%, transparent 60%),
+        linear-gradient(135deg, #0d3320 0%, #1a5a35 50%, #0f2e1c 100%);
+    }
+    .biome-desert .biome-bg {
+      background:
+        radial-gradient(ellipse at 70% 30%, rgba(180,130,60,0.8) 0%, transparent 55%),
+        linear-gradient(155deg, #5c3d1a 0%, #8b6239 50%, #c4843a 100%);
+    }
+    .biome-ocean .biome-bg {
+      background:
+        radial-gradient(ellipse at 50% 20%, rgba(100,180,210,0.6) 0%, transparent 50%),
+        linear-gradient(180deg, #0a2a4a 0%, #0d4a6e 50%, #072038 100%);
+    }
+    .biome-tundra .biome-bg {
+      background:
+        radial-gradient(ellipse at 60% 40%, rgba(150,200,220,0.5) 0%, transparent 50%),
+        linear-gradient(160deg, #1a2a40 0%, #2d4a6a 60%, #1a3050 100%);
+    }
+    .biome-grassland .biome-bg {
+      background:
+        radial-gradient(ellipse at 40% 80%, rgba(140,180,70,0.7) 0%, transparent 60%),
+        linear-gradient(170deg, #2d4a10 0%, #4a6e1a 50%, #3a5a14 100%);
+    }
+    .biome-mountain .biome-bg {
+      background:
+        radial-gradient(ellipse at 50% 20%, rgba(180,180,200,0.5) 0%, transparent 50%),
+        linear-gradient(165deg, #1a1a2e 0%, #2d2d45 50%, #3a3a5a 100%);
+    }
+
+    .biome-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(10,20,15,0.95) 0%, rgba(10,20,15,0.2) 60%, transparent 100%);
+      transition: opacity 0.5s;
+    }
+    .biome-card:hover .biome-overlay { opacity: 0.7; }
+
+    .biome-icon {
+      position: absolute; top: 2rem; right: 2rem;
+      font-size: 2.5rem;
+      opacity: 0.6;
+    }
+
+    .biome-info {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      padding: 2.5rem;
+      transform: translateY(2rem);
+      transition: transform 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+    .biome-card:hover .biome-info { transform: translateY(0); }
+
+    .biome-tag {
+      font-family: 'Cinzel', serif;
+      font-size: 0.6rem;
+      letter-spacing: 0.5em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 0.75rem;
+    }
+    .biome-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem;
+      font-weight: 700;
+      color: white;
+      margin-bottom: 0.75rem;
+    }
+    .biome-desc {
+      font-size: 0.95rem;
+      line-height: 1.7;
+      color: rgba(255,255,255,0.75);
+      font-weight: 300;
+      opacity: 0;
+      max-height: 0;
+      overflow: hidden;
+      transition: opacity 0.5s 0.1s, max-height 0.5s;
+    }
+    .biome-card:hover .biome-desc {
+      opacity: 1;
+      max-height: 120px;
+    }
+
+    /* FACTS TICKER */
+    .ticker-section {
+      background: var(--gold);
+      padding: 1.5rem 0;
+      overflow: hidden;
+    }
+    .ticker-track {
+      display: flex;
+      width: max-content;
+      animation: ticker 30s linear infinite;
+    }
+    @keyframes ticker {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+    .ticker-item {
+      display: flex; align-items: center; gap: 2rem;
+      padding: 0 3rem;
+      white-space: nowrap;
+      font-family: 'Cinzel', serif;
+      font-size: 0.75rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--forest);
+    }
+    .ticker-dot {
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: var(--forest);
+      opacity: 0.4;
+    }
+
+    /* WILDLIFE */
+    .wildlife-section {
+      background: linear-gradient(180deg, #1a3a2a 0%, #0d2218 100%);
+    }
+    .wildlife-layout {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1.4fr;
+      gap: 6rem;
+      align-items: start;
+    }
+    .wildlife-sticky { position: sticky; top: 8rem; }
+    .wildlife-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+    .animal-card {
+      border-left: 3px solid transparent;
+      padding: 2rem 2.5rem;
+      background: rgba(255,255,255,0.03);
+      transition: all 0.4s;
+      cursor: none;
+    }
+    .animal-card:hover {
+      border-left-color: var(--gold);
+      background: rgba(61,107,79,0.2);
+    }
+    .animal-header {
+      display: flex; align-items: center; gap: 1.5rem;
+      margin-bottom: 0.75rem;
+    }
+    .animal-emoji { font-size: 2rem; }
+    .animal-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--cream);
+    }
+    .animal-species {
+      font-size: 0.8rem;
+      font-style: italic;
+      color: var(--sage);
+      margin-top: 0.1rem;
+    }
+    .animal-status {
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      padding: 0.25rem 0.75rem;
+      border-radius: 20px;
+      margin-left: auto;
+    }
+    .status-endangered { background: rgba(180,60,60,0.3); color: #e89090; border: 1px solid rgba(180,60,60,0.4); }
+    .status-vulnerable { background: rgba(180,120,40,0.3); color: #e8c070; border: 1px solid rgba(180,120,40,0.4); }
+    .status-lc { background: rgba(60,140,80,0.3); color: #90d0a0; border: 1px solid rgba(60,140,80,0.4); }
+    .animal-desc {
+      font-size: 1rem;
+      line-height: 1.8;
+      color: rgba(216,232,211,0.75);
+      font-weight: 300;
+    }
+    .animal-facts {
+      display: flex; gap: 2rem; margin-top: 1rem;
+    }
+    .animal-fact span:first-child {
+      display: block;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--gold);
+      font-family: 'Playfair Display', serif;
+    }
+    .animal-fact span:last-child {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--sage);
+    }
+
+    /* CONSERVATION */
+    .conservation-section {
+      background: #0a1a10;
+      padding: 8rem 4rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .conservation-section::before {
+      content: 'PROTECT';
+      position: absolute;
+      font-family: 'Playfair Display', serif;
+      font-size: 20vw;
+      font-weight: 900;
+      color: rgba(61,107,79,0.06);
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    .conservation-grid {
+      max-width: 1100px;
+      margin: 4rem auto 0;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2rem;
+    }
+    .action-card {
+      border: 1px solid rgba(168,197,160,0.15);
+      padding: 3rem 2.5rem;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.5s;
+    }
+    .action-card::after {
+      content: '';
+      position: absolute; bottom: 0; left: 0;
+      width: 0%; height: 2px;
+      background: var(--gold);
+      transition: width 0.5s;
+    }
+    .action-card:hover::after { width: 100%; }
+    .action-card:hover {
+      border-color: rgba(200,169,106,0.3);
+      background: rgba(61,107,79,0.1);
+    }
+    .action-number {
+      font-family: 'Cinzel', serif;
+      font-size: 0.65rem;
+      letter-spacing: 0.4em;
+      color: var(--gold);
+      margin-bottom: 1.5rem;
+    }
+    .action-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--cream);
+      margin-bottom: 1rem;
+      line-height: 1.3;
+    }
+    .action-desc {
+      font-size: 0.95rem;
+      line-height: 1.9;
+      color: rgba(216,232,211,0.65);
+      font-weight: 300;
+    }
+
+    /* QUOTE SECTION */
+    .quote-section {
+      background: var(--forest);
+      padding: 10rem 4rem;
+      text-align: center;
+      position: relative;
+    }
+    .quote-mark {
+      font-family: 'Playfair Display', serif;
+      font-size: 15rem;
+      color: rgba(200,169,106,0.08);
+      line-height: 0;
+      position: absolute;
+      top: 6rem; left: 4rem;
+    }
+    .quote-text {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.8rem, 4vw, 3.2rem);
+      font-style: italic;
+      font-weight: 400;
+      color: var(--cream);
+      max-width: 900px;
+      margin: 0 auto;
+      line-height: 1.5;
+      position: relative; z-index: 1;
+    }
+    .quote-text em { color: var(--sage); font-style: normal; }
+    .quote-author {
+      margin-top: 2.5rem;
+      font-size: 0.85rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+
+    /* FOOTER */
+    footer {
+      background: #070f0a;
+      padding: 5rem 4rem 3rem;
+      border-top: 1px solid rgba(61,107,79,0.3);
+    }
+    .footer-top {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 4rem;
+      margin-bottom: 4rem;
+    }
+    .footer-brand .nav-logo { display: block; margin-bottom: 1.5rem; }
+    .footer-tagline {
+      font-size: 1rem;
+      font-style: italic;
+      line-height: 1.8;
+      color: rgba(216,232,211,0.5);
+      font-weight: 300;
+    }
+    .footer-heading {
+      font-family: 'Cinzel', serif;
+      font-size: 0.7rem;
+      letter-spacing: 0.4em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 1.5rem;
+    }
+    .footer-links { list-style: none; }
+    .footer-links li { margin-bottom: 0.75rem; }
+    .footer-links a {
+      text-decoration: none;
+      color: rgba(216,232,211,0.5);
+      font-size: 0.9rem;
+      transition: color 0.3s;
+    }
+    .footer-links a:hover { color: var(--sage); }
+    .footer-bottom {
+      border-top: 1px solid rgba(255,255,255,0.05);
+      padding-top: 2rem;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .footer-copy {
+      font-size: 0.8rem;
+      color: rgba(216,232,211,0.3);
+      letter-spacing: 0.05em;
+    }
+
+    /* Reveal animation on scroll */
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 900px) {
+      nav { padding: 1rem 1.5rem; }
+      .nav-links { display: none; }
+      section { padding: 5rem 1.5rem; }
+      .intro-grid, .wildlife-layout { grid-template-columns: 1fr; gap: 3rem; }
+      .biomes-grid { grid-template-columns: 1fr; }
+      .conservation-grid { grid-template-columns: 1fr; }
+      .footer-top { grid-template-columns: 1fr; gap: 2rem; }
+      .stats-grid { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Custom cursor -->
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-trail" id="cursorTrail"></div>
+
+  <!-- Navigation -->
+  <nav>
+    <a class="nav-logo" href="#">TERRA</a>
+    <ul class="nav-links">
+      <li><a href="#biomes">Biomes</a></li>
+      <li><a href="#wildlife">Wildlife</a></li>
+      <li><a href="#conservation">Conservation</a></li>
+      <li><a href="#facts">Facts</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-bg"></div>
+
+    <!-- SVG Tree Silhouettes -->
+    <svg class="trees-layer" viewBox="0 0 1440 600" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+      <!-- Background trees (lighter) -->
+      <g opacity="0.25" fill="#2a5a3a">
+        <polygon points="200,600 270,350 340,600"/>
+        <polygon points="240,600 290,400 340,600"/>
+        <polygon points="900,600 960,320 1020,600"/>
+        <polygon points="1200,600 1260,380 1320,600"/>
+        <polygon points="1300,600 1350,420 1400,600"/>
+        <polygon points="50,600 110,370 170,600"/>
+        <polygon points="1050,600 1100,400 1150,600"/>
+      </g>
+      <!-- Midground trees -->
+      <g opacity="0.5" fill="#1e4a2e">
+        <polygon points="0,600 80,250 160,600"/>
+        <polygon points="350,600 430,200 510,600"/>
+        <polygon points="380,600 440,280 500,600"/>
+        <polygon points="700,600 770,220 840,600"/>
+        <polygon points="730,600 780,300 830,600"/>
+        <polygon points="1100,600 1175,230 1250,600"/>
+        <polygon points="1380,600 1440,270 1440,600"/>
+      </g>
+      <!-- Foreground trees (darkest) -->
+      <g opacity="0.8" fill="#0f2a1a">
+        <polygon points="-20,600 80,180 180,600"/>
+        <polygon points="550,600 640,150 730,600"/>
+        <polygon points="580,600 650,240 720,600"/>
+        <polygon points="1000,600 1090,170 1180,600"/>
+        <polygon points="1260,600 1340,190 1420,600"/>
+        <polygon points="1350,600 1420,260 1490,600"/>
+      </g>
+      <!-- Forest floor -->
+      <rect x="0" y="575" width="1440" height="25" fill="#0a1e12" opacity="0.9"/>
+    </svg>
+
+    <!-- Floating particles -->
+    <div class="particles" id="particles"></div>
+
+    <div class="hero-content">
+      <p class="hero-eyebrow">Explore the living world</p>
+      <h1 class="hero-title">
+        Nature's<br>
+        <em>Grand Design</em>
+      </h1>
+      <p class="hero-subtitle">
+        Discover the intricate beauty of Earth's ecosystems — from ancient forests to the ocean's darkest depths.
+      </p>
+      <div class="hero-scroll">
+        <div class="scroll-line"></div>
+        <span class="scroll-text">Scroll to explore</span>
+        <div class="scroll-line"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TICKER -->
+  <div class="ticker-section">
+    <div class="ticker-track" id="ticker">
+      <!-- Items duplicated for seamless loop -->
+    </div>
+  </div>
+
+  <!-- INTRO / STATS -->
+  <section class="intro-section" id="facts">
+    <div class="intro-grid">
+      <div class="intro-text reveal">
+        <p class="section-label">About Our World</p>
+        <h2 class="section-title">Earth, the <em>only known</em> living planet</h2>
+        <p>Our planet is home to an extraordinary tapestry of life — over 8 million known species, each perfectly adapted to its environment through billions of years of evolution.</p>
+        <p>From the frozen tundra of the Arctic to the sunlit canopies of tropical rainforests, nature has crafted solutions to every challenge imaginable. Understanding this complexity is the first step to protecting it.</p>
+      </div>
+      <div class="stats-grid reveal">
+        <div class="stat-card">
+          <div class="stat-number">8.7<span class="stat-unit">M</span></div>
+          <div class="stat-label">Known Species on Earth</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number">71<span class="stat-unit">%</span></div>
+          <div class="stat-label">of Earth Covered by Ocean</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number">3T</div>
+          <div class="stat-label">Trees on our Planet</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number">4.5<span class="stat-unit">B</span></div>
+          <div class="stat-label">Years of Earth's History</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BIOMES -->
+  <section class="biomes-section" id="biomes">
+    <div class="biomes-header reveal">
+      <p class="section-label">Earth's Ecosystems</p>
+      <h2 class="section-title">The World's <em>Major Biomes</em></h2>
+    </div>
+    <div class="biomes-grid">
+      <div class="biome-card reveal">
+        <div class="biome-bg biome-rainforest"></div>
+        <div class="biome-overlay"></div>
+        <div class="biome-icon">🌿</div>
+        <div class="biome-info">
+          <div class="biome-tag">Tropical Biome</div>
+          <div class="biome-name">Rainforest</div>
+          <div class="biome-desc">Home to over half of all plant and animal species, tropical rainforests are the lungs of our planet — producing 20% of Earth's oxygen while storing vast amounts of carbon.</div>
+        </div>
+      </div>
+      <div class="biome-card reveal">
+        <div class="biome-bg biome-desert"></div>
+        <div class="biome-overlay"></div>
+        <div class="biome-icon">🏜️</div>
+        <div class="biome-info">
+          <div class="biome-tag">Arid Biome</div>
+          <div class="biome-name">Desert</div>
+          <div class="biome-desc">Far from barren wastelands, deserts pulse with extraordinary life — from nocturnal hunters to succulents that store years of rainfall within their tissues.</div>
+        </div>
+      </div>
+      <div class="biome-card reveal">
+        <div class="biome-bg biome-ocean"></div>
+        <div class="biome-overlay"></div>
+        <div class="biome-icon">🌊</div>
+        <div class="biome-info">
+          <div class="biome-tag">Aquatic Biome</div>
+          <div class="biome-name">Ocean</div>
+          <div class="biome-desc">The ocean is Earth's largest habitat, reaching depths of 11km. Its waters regulate our climate, generate oxygen, and harbour creatures still unknown to science.</div>
+        </div>
+      </div>
+      <div class="biome-card reveal">
+        <div class="biome-bg biome-tundra"></div>
+        <div class="biome-overlay"></div>
+        <div class="biome-icon">❄️</div>
+        <div class="biome-info">
+          <div class="biome-tag">Polar Biome</div>
+          <div class="biome-name">Tundra</div>
+          <div class="biome-desc">Earth's coldest biome appears desolate, yet teems with life during the brief summer. Permafrost locks in ancient carbon stores that now face destabilization.</div>
+        </div>
+      </div>
+      <div class="biome-card reveal">
+        <div class="biome-bg biome-grassland"></div>
+        <div class="biome-overlay"></div>
+        <div class="biome-icon">🌾</div>
+        <div class="biome-info">
+          <div class="biome-tag">Temperate Biome</div>
+          <div class="biome-name">Grassland</div>
+          <div class="biome-desc">Vast seas of grass sustain some of nature's most iconic migrations. These open plains support enormous herds and the predators that follow them across continents.</div>
+        </div>
+      </div>
+      <div class="biome-card reveal">
+        <div class="biome-bg biome-mountain"></div>
+        <div class="biome-overlay"></div>
+        <div class="biome-icon">⛰️</div>
+        <div class="biome-info">
+          <div class="biome-tag">Alpine Biome</div>
+          <div class="biome-name">Mountains</div>
+          <div class="biome-desc">Rising above the clouds, mountains create dramatically different climatic zones within short distances. They are the world's water towers, feeding rivers across entire continents.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WILDLIFE -->
+  <section class="wildlife-section" id="wildlife">
+    <div class="wildlife-layout">
+      <div class="wildlife-sticky reveal">
+        <p class="section-label">Fauna of Earth</p>
+        <h2 class="section-title">Remarkable <em>Wildlife</em></h2>
+        <p style="color:var(--mist); line-height:1.9; font-weight:300; font-size:1.05rem; margin-top:1rem;">
+          From the blue whale — the largest creature ever known — to microscopic tardigrades that survive in outer space, life on Earth has evolved into breathtaking forms.
+        </p>
+        <div style="margin-top:2.5rem; padding:2rem; border:1px solid rgba(168,197,160,0.15); border-left:3px solid var(--gold);">
+          <div style="font-family:'Cinzel',serif; font-size:0.65rem; letter-spacing:0.4em; color:var(--gold); margin-bottom:0.75rem;">DID YOU KNOW</div>
+          <p style="font-style:italic; color:var(--mist); font-size:1rem; line-height:1.8;">A single teaspoon of healthy soil contains more living organisms than there are humans on Earth.</p>
+        </div>
+      </div>
+      <div class="wildlife-list reveal">
+        <div class="animal-card">
+          <div class="animal-header">
+            <span class="animal-emoji">🦁</span>
+            <div>
+              <div class="animal-name">African Lion</div>
+              <div class="animal-species">Panthera leo</div>
+            </div>
+            <span class="animal-status status-vulnerable">Vulnerable</span>
+          </div>
+          <p class="animal-desc">The apex predator of the African savanna, lions are unique among cats for their social structure. A pride coordinates hunts using remarkable teamwork.</p>
+          <div class="animal-facts">
+            <div class="animal-fact"><span>200 km/h</span><span>Roar Range</span></div>
+            <div class="animal-fact"><span>20 hrs</span><span>Daily Sleep</span></div>
+            <div class="animal-fact"><span>20,000</span><span>Left in Wild</span></div>
+          </div>
+        </div>
+        <div class="animal-card">
+          <div class="animal-header">
+            <span class="animal-emoji">🐋</span>
+            <div>
+              <div class="animal-name">Blue Whale</div>
+              <div class="animal-species">Balaenoptera musculus</div>
+            </div>
+            <span class="animal-status status-endangered">Endangered</span>
+          </div>
+          <p class="animal-desc">The largest animal ever to exist on Earth. A blue whale's heart is the size of a small car, and its call can be heard 1,600 km away.</p>
+          <div class="animal-facts">
+            <div class="animal-fact"><span>30 m</span><span>Max Length</span></div>
+            <div class="animal-fact"><span>190 t</span><span>Max Weight</span></div>
+            <div class="animal-fact"><span>10,000–25,000</span><span>Left in Wild</span></div>
+          </div>
+        </div>
+        <div class="animal-card">
+          <div class="animal-header">
+            <span class="animal-emoji">🦅</span>
+            <div>
+              <div class="animal-name">Bald Eagle</div>
+              <div class="animal-species">Haliaeetus leucocephalus</div>
+            </div>
+            <span class="animal-status status-lc">Least Concern</span>
+          </div>
+          <p class="animal-desc">A conservation success story — once nearly extinct from DDT poisoning, the bald eagle rebounded through dedicated protection efforts, now thriving across North America.</p>
+          <div class="animal-facts">
+            <div class="animal-fact"><span>2.4 m</span><span>Wingspan</span></div>
+            <div class="animal-fact"><span>80 km/h</span><span>Dive Speed</span></div>
+            <div class="animal-fact"><span>300,000+</span><span>Population</span></div>
+          </div>
+        </div>
+        <div class="animal-card">
+          <div class="animal-header">
+            <span class="animal-emoji">🐆</span>
+            <div>
+              <div class="animal-name">Snow Leopard</div>
+              <div class="animal-species">Panthera uncia</div>
+            </div>
+            <span class="animal-status status-vulnerable">Vulnerable</span>
+          </div>
+          <p class="animal-desc">Ghost of the mountains — the snow leopard is so elusive it was once considered a myth. Its thick tail acts as a blanket and balancing rod across the Himalayas.</p>
+          <div class="animal-facts">
+            <div class="animal-fact"><span>6,000 m</span><span>Max Altitude</span></div>
+            <div class="animal-fact"><span>3× body</span><span>Leap Distance</span></div>
+            <div class="animal-fact"><span>2,700–3,500</span><span>Left in Wild</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- QUOTE -->
+  <section class="quote-section">
+    <div class="quote-mark">"</div>
+    <blockquote class="quote-text reveal">
+      "In every walk with nature, one receives far more than he seeks. The clearest way into the Universe is through a <em>forest wilderness</em>."
+    </blockquote>
+    <p class="quote-author reveal">— John Muir, Naturalist & Conservationist</p>
+  </section>
+
+  <!-- CONSERVATION -->
+  <section class="conservation-section" id="conservation">
+    <div style="text-align:center;" class="reveal">
+      <p class="section-label">Our Responsibility</p>
+      <h2 class="section-title">How to <em>Protect</em> Nature</h2>
+    </div>
+    <div class="conservation-grid">
+      <div class="action-card reveal">
+        <div class="action-number">01 — Habitat</div>
+        <h3 class="action-title">Protect Wild Spaces</h3>
+        <p class="action-desc">Support the establishment and funding of protected areas, national parks, and wildlife corridors. These refuges allow species to thrive without human interference while preserving biodiversity hotspots.</p>
+      </div>
+      <div class="action-card reveal">
+        <div class="action-number">02 — Reduction</div>
+        <h3 class="action-title">Reduce Your Footprint</h3>
+        <p class="action-desc">Every choice matters — from adopting plant-rich diets to minimizing plastic consumption and choosing renewable energy. Personal actions, multiplied across billions, can shift entire industries.</p>
+      </div>
+      <div class="action-card reveal">
+        <div class="action-number">03 — Restoration</div>
+        <h3 class="action-title">Restore What's Lost</h3>
+        <p class="action-desc">Rewilding initiatives, reforestation projects, and coral reef restoration actively rebuild damaged ecosystems. Planting native species and supporting local conservation creates tangible change.</p>
+      </div>
+      <div class="action-card reveal">
+        <div class="action-number">04 — Education</div>
+        <h3 class="action-title">Spread Awareness</h3>
+        <p class="action-desc">Share knowledge about ecological systems and biodiversity. Communities that understand and feel connected to nature become its most passionate defenders across generations.</p>
+      </div>
+      <div class="action-card reveal">
+        <div class="action-number">05 — Advocacy</div>
+        <h3 class="action-title">Support Conservation Policy</h3>
+        <p class="action-desc">Vote for environmental policies, support legislation that protects endangered species, and back international climate agreements. Political will is among the most powerful tools available.</p>
+      </div>
+      <div class="action-card reveal">
+        <div class="action-number">06 — Science</div>
+        <h3 class="action-title">Fund Nature Research</h3>
+        <p class="action-desc">Donate to scientific institutions studying ecological systems and climate impacts. Understanding how species interact and adapt is fundamental to designing effective conservation strategies.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a class="nav-logo">TERRA</a>
+        <p class="footer-tagline">"Look deep into nature, and then you will understand everything better." — Albert Einstein</p>
+      </div>
+      <div>
+        <p class="footer-heading">Explore</p>
+        <ul class="footer-links">
+          <li><a href="#biomes">Earth's Biomes</a></li>
+          <li><a href="#wildlife">Wildlife Directory</a></li>
+          <li><a href="#conservation">Conservation</a></li>
+          <li><a href="#facts">Nature Facts</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="footer-heading">Topics</p>
+        <ul class="footer-links">
+          <li><a href="#">Climate Change</a></li>
+          <li><a href="#">Biodiversity</a></li>
+          <li><a href="#">Ocean Life</a></li>
+          <li><a href="#">Rainforests</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="footer-heading">Resources</p>
+        <ul class="footer-links">
+          <li><a href="#">WWF</a></li>
+          <li><a href="#">IUCN Red List</a></li>
+          <li><a href="#">National Geographic</a></li>
+          <li><a href="#">NASA Earth</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p class="footer-copy">© 2025 Terra — Nature Information Hub. Designed with love for our planet.</p>
+      <p class="footer-copy">Every species matters. Every action counts.</p>
+    </div>
+  </footer>
+
+  <script>
+    // Cursor
+    const cursor = document.getElementById('cursor');
+    const trail = document.getElementById('cursorTrail');
+    let mx = 0, my = 0, tx = 0, ty = 0;
+    document.addEventListener('mousemove', e => {
+      mx = e.clientX; my = e.clientY;
+      cursor.style.transform = `translate(${mx - 6}px, ${my - 6}px)`;
+    });
+    function animateTrail() {
+      tx += (mx - tx) * 0.12;
+      ty += (my - ty) * 0.12;
+      trail.style.transform = `translate(${tx - 16}px, ${ty - 16}px)`;
+      requestAnimationFrame(animateTrail);
+    }
+    animateTrail();
+
+    // Particles
+    const particlesEl = document.getElementById('particles');
+    for (let i = 0; i < 25; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      p.style.cssText = `
+        left: ${Math.random() * 100}%;
+        width: ${Math.random() * 3 + 1}px;
+        height: ${Math.random() * 3 + 1}px;
+        animation-duration: ${Math.random() * 12 + 8}s;
+        animation-delay: ${Math.random() * 10}s;
+        opacity: ${Math.random() * 0.6};
+      `;
+      particlesEl.appendChild(p);
+    }
+
+    // Ticker
+    const facts = [
+      "🌿 Rainforests cover only 6% of Earth's surface but house 50% of all species",
+      "🌊 The ocean produces 50% of Earth's oxygen",
+      "🐝 Bees pollinate 70% of the crops that feed 90% of humanity",
+      "🌳 A single tree can absorb 22kg of CO₂ per year",
+      "🦋 There are 20,000 species of butterflies on Earth",
+      "🐳 Whales can live up to 200 years",
+      "🌺 250,000 species of flowering plants exist on Earth",
+      "🦅 Eagles can see 4–5 times farther than humans",
+    ];
+    const ticker = document.getElementById('ticker');
+    const doubled = [...facts, ...facts];
+    doubled.forEach(f => {
+      const item = document.createElement('div');
+      item.className = 'ticker-item';
+      item.innerHTML = `${f}<span class="ticker-dot"></span>`;
+      ticker.appendChild(item);
+    });
+
+    // Scroll reveal
+    const reveals = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry, i) => {
+        if (entry.isIntersecting) {
+          setTimeout(() => entry.target.classList.add('visible'), i * 80);
+        }
+      });
+    }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+    reveals.forEach(el => observer.observe(el));
+  </script>
+</body>
+</html>
